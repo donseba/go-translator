@@ -18,6 +18,8 @@
 // running application never writes to its catalogues. Templates are parsed
 // without their functions, so no helper needs to be registered. The result is
 // deterministic: the same sources give the same catalog and the same POT file.
+//
+// A GoExtractor finds the texts that Go code translates.
 package extract
 
 import (
