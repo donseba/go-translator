@@ -226,18 +226,7 @@ for _, warning := range catalog.Warnings {
 	log.Println("warning:", warning)
 }
 
-// The texts of the Go code, and those of lists that no call names.
-files, err := extract.GoFiles(os.DirFS("."))
-if err != nil {
-	return err
-}
-
-code, err := extract.GoExtractor{}.Extract(files...)
-if err != nil {
-	return err
-}
-
-catalog.Add(code.Messages...)
+// Texts that Go code translates with Tl are added by hand.
 catalog.Add(extract.Texts("go:errors", "Not found", "Forbidden")...)
 
 err = catalog.WritePOTFile("translations/translations.pot")
@@ -254,20 +243,6 @@ err = catalog.WritePOTFile("translations/translations.pot")
   x := extract.Extractor{Functions: functions, LeftDelim: "[[", RightDelim: "]]"}
   catalog, err := x.Extract(sources...)
   ```
-
-- **Go code.** A `GoExtractor` finds the texts of `Tl`, `Tn`, `Ctl` and `Ctn` calls in Go files, also when a text is joined with `+`. It knows a function by its name alone, and can look for your own functions and for texts in struct tags:
-
-  ```go
-  x := extract.GoExtractor{
-  	Functions: map[string]extract.Function{
-  		"T":       {},        // l.T("Text")
-  		"invalid": {Skip: 1}, // invalid(field, "Text")
-  	},
-  	Tags: []string{"label", "*Msg"}, // `label:"Text" requiredMsg:"Text"`
-  }
-  ```
-
-  A call with a text that is not a literal gives a warning. `GoFiles(fsys)` reads the Go files without tests, `vendor` and `testdata`.
 
 - **Adding texts.** `Catalog.Add(messages...)` adds texts that do not come from templates, merged with the extracted ones as `Extract` merges calls. `extract.Texts(reference, ids...)` turns a list of plain texts into messages.
 - **The POT file.** `Catalog.WritePOT(w)` and `Catalog.WritePOTFile(path)` replace the file: texts no longer used are gone, and the header has no creation date, so the file only changes when the texts do. `Catalog.Header` sets a comment above it, the `Project-Id-Version` and the `X-Generator` (`extract.DefaultGenerator`, `go-translator`, by default).
